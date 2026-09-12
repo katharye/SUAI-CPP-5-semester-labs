@@ -1,20 +1,22 @@
 #include "instrument.hpp"
 #include "../myexception/myexception.hpp"
 #include <iostream>
+#include <ostream>
 
-const std::string Instrument::get_name() const { return this->name; }
-const float Instrument::get_cost() const { return this->cost; }
-const int Instrument::get_count_in_orchestra() const {
+const std::string& Instrument::get_name() const { return this->name; }
+float Instrument::get_cost() const { return this->cost; }
+int Instrument::get_count_in_orchestra() const {
   return this->count_in_orchestra;
 }
-const std::string Instrument::get_owner_name() const {
+const std::string& Instrument::get_owner_name() const {
   return this->owner_name;
 }
 
-void Instrument::set_name(std::string name) { this->name = name; }
+void Instrument::set_name(const std::string& name) { this->name = name; }
 void Instrument::set_cost(float cost) {
-  if cost
-    < 0 {}
+  if (cost < 0) {
+    throw MyException("Цена не может быть отрицательной!");
+  }
   this->cost = cost;
 }
 void Instrument::set_count_in_orchestra(int count_in_orchestra) {
@@ -24,25 +26,33 @@ void Instrument::set_count_in_orchestra(int count_in_orchestra) {
   }
   this->count_in_orchestra = count_in_orchestra;
 }
-void Instrument::set_owner_name(std::string owner_name) {
-  owner_name = owner_name;
+void Instrument::set_owner_name(const std::string& owner_name) {
+  this->owner_name = owner_name;
 }
 
-void Instrument::print() {
-  std::cout << "--- --- ---" << std::endl;
-  std::cout << this->name << std::endl;
-  std::cout << "--- --- ---" << std::endl;
-  std::cout << "Cost: " << this->cost << std::endl;
-  std::cout << "Count in orchestra: " << this->count_in_orchestra << std::endl;
-  std::cout << "Owner name: " << this->owner_name << std::endl;
-  std::cout << "--- --- ---" << std::endl;
+void Instrument::print(std::ostream &os) const {
+  os << "--- --- ---\n";
+  os << this->name << "\n";
+  os << "--- --- ---" << "\n";
+  os << "Cost: " << this->cost << "\n";
+  os << "Count in orchestra: " << this->count_in_orchestra << "\n";
+  os << "Owner name: " << this->owner_name << "\n";
+  os << "--- --- ---\n";
+}
+
+void Instrument::save(std::ostream &os) const {
+  os << this->name << " " << this->cost << " " << this->count_in_orchestra << " " << this->owner_name << "\n";
+}
+
+void Instrument::load(std::istream &is) {
+  is >> this->name >> this->cost >> this->count_in_orchestra >> this->owner_name;
 }
 
 Instrument::Instrument()
-    : name("None"), cost(0.0), count_in_orchestra(0), owner_name("None") {}
+    : name("None"), cost(0.0), count_in_orchestra(1), owner_name("None") {}
 
 Instrument::Instrument(const Instrument &other)
-    : Instrument::Instrument(other.name, other.cost, other.count_in_orchestra,
+    : Instrument(other.name, other.cost, other.count_in_orchestra,
                              other.owner_name) {}
 
 Instrument::Instrument(std::string name, float cost, int count_in_orchestra,
@@ -51,3 +61,17 @@ Instrument::Instrument(std::string name, float cost, int count_in_orchestra,
       owner_name(owner_name) {}
 
 Instrument::~Instrument() {}
+
+
+std::ostream& operator<<(std::ostream &os, const Instrument &instrument) {
+    instrument.print(os);
+    return os;
+  }
+std::ofstream & operator<<(std::ofstream &ofs, const Instrument &instrument) {
+    instrument.save(ofs);
+    return ofs;
+  }
+std::ifstream & operator>>(std::ifstream &ifs, Instrument &instrument) {
+    instrument.load(ifs);
+    return ifs;
+  }

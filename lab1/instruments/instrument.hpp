@@ -12,26 +12,29 @@ private:
   std::string owner_name;
 
 public:
-  const std::string get_name() const;
-  const float get_cost() const;
-  const int get_count_in_orchestra() const;
-  const std::string get_owner_name() const;
+  const std::string& get_name() const;
+  float get_cost() const;
+  int get_count_in_orchestra() const;
+  const std::string& get_owner_name() const;
 
-  void set_name(std::string name);
+  void set_name(const std::string& name);
   void set_cost(float cost);
   void set_count_in_orchestra(int count_in_orchestra);
-  void set_owner_name(std::string owner_name);
+  void set_owner_name(const std::string& owner_name);
 
-  virtual bool save(std::ofstream &);
-  virtual bool load(std::ifstream &);
-
-  void print();
+  virtual void print(std::ostream &os) const;
+  virtual void save(std::ostream &os) const;
+  virtual void load(std::istream &is);
 
   Instrument();
   Instrument(const Instrument &);
   Instrument(std::string name, float cost, int count_in_orchestra,
              std::string owner_name);
   virtual ~Instrument() = 0;
+
+  friend std::ostream& operator<<(std::ostream &os, const Instrument &instrument);
+  friend std::ofstream & operator<<(std::ofstream &ofs, const Instrument &instrument);
+  friend std::ifstream & operator>>(std::ifstream &ifs, Instrument &instrument);
 };
 
 #endif
