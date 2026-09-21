@@ -27,7 +27,7 @@ public:
   virtual void load(std::istream &is);
 
   Instrument();
-  Instrument(const Instrument &);
+  Instrument(const Instrument & other);
   Instrument(std::string name, float cost, int count_in_orchestra,
              std::string owner_name);
   virtual ~Instrument() = 0;
