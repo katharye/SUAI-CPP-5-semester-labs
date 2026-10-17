@@ -107,6 +107,17 @@ void Keeper::print() const {
   }
 }
 
+Instrument* Keeper::get_instrument(int index) const {
+  if (index < 0 || index >= size) {
+    throw MyException("Некорректный индекс");
+  }
+  return instruments[index];
+}
+
+int Keeper::get_size() const {
+  return size;
+}
+
 Keeper& Keeper::operator=(const Keeper& other) {
   std::cout << "Keeper: оператор присваивания вызван\n";
   if (this == &other) {
