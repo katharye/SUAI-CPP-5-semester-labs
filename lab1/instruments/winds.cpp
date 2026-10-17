@@ -1,39 +1,50 @@
-#include "strings.hpp"
+#include "winds.hpp"
 #include "instrument.hpp"
 #include <iostream>
 #include <string>
 
-  const std::string& Strins::get_brand_name() const {
-    return brand_name;
+  const std::string& Winds::get_manufacturer() const {
+    return manufacturer;
   }
-  const std::string& Strins::get_description() const {
-    return description;
+  const std::string& Winds::get_defect_description() const {
+    return defect_description;
   }
-  void Strins::set_brand_name(const std::string& brand_name) {
-    this->brand_name = brand_name;
+  void Winds::set_manufacturer(const std::string& manufacturer) {
+    this->manufacturer = manufacturer;
   }
-  void Strins::set_description(const std::string& description) {
-    this->description = description;
+  void Winds::set_defect_description(const std::string& defect_description) {
+    this->defect_description = defect_description;
   }
 
-  void Strins::print(std::ostream &os) const {
-    Instrument::print(os);
-    os << "Brand name: " << this->brand_name << "\n";
-    os << "Description: " << this->description << "\n";
+  void Winds::print(std::ostream &os) const {
+    print_base(os);
+    os << "Manufacturer: " << this->manufacturer << "\n";
+    os << "Defect description: " << this->defect_description << "\n";
     os << "--- --- ---\n";
   }
-  void Strins::save(std::ostream &os) const {
-    os << "STRINGS"<< " " << this->description << ";" << this->brand_name << " ";
-    Instrument::save(os);
+  void Winds::save(std::ostream &os) const {
+    os << "WINDS"<< " " << this->defect_description << ";" << this->manufacturer << " ";
+    save_base(os);
   }
 
-  void Strins::load(std::istream &is) {
-    std::getline(is, this->description,';');
-    is >> this->brand_name;
-    Instrument::load(is);
+  void Winds::load(std::istream &is) {
+    is.ignore();
+    std::getline(is, this->defect_description,';');
+    is >> this->manufacturer;
+    load_base(is);
   }
 
-  Strins::Strins() : Instrument(), description("None"), brand_name("None") {}
-  Strins::Strins(const Strins & other): Instrument(other), description(other.description), brand_name(other.brand_name) {}
-  Strins::Strins(std::string name, float cost, int count_in_orchestra,
-             std::string owner_name, std::string description, std::string brand_name): Instrument(name, cost, count_in_orchestra, owner_name), brand_name(brand_name), description(description) {}
+  Winds::Winds() : Instrument(), defect_description("None"), manufacturer("None") {
+    std::cout << "Winds: конструктор по умолчанию вызван\n";
+  }
+  Winds::Winds(const Winds & other): Instrument(other), defect_description(other.defect_description), manufacturer(other.manufacturer) {
+    std::cout << "Winds: конструктор копирования вызван\n";
+  }
+  Winds::Winds(std::string name, float cost, int count_in_orchestra,
+             std::string owner_name, std::string defect_description, std::string manufacturer): Instrument(name, cost, count_in_orchestra, owner_name), manufacturer(manufacturer), defect_description(defect_description) {
+    std::cout << "Winds: конструктор с параметрами вызван\n";
+  }
+
+  Winds::~Winds() {
+    std::cout << "Winds: деструктор вызван\n";
+  }

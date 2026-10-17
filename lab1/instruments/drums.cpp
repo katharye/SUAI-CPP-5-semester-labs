@@ -10,21 +10,31 @@
   }
 
   void Drums::print(std::ostream &os) const {
-    Instrument::print(os);
+    print_base(os);
     os << "Type: " << this->type << "\n";
     os << "--- --- ---\n";
   }
   void Drums::save(std::ostream &os) const {
     os << "DRUMS" << " " << this->type;
-    Instrument::save(os);
+    save_base(os);
   }
 
   void Drums::load(std::istream &is) {
     is >> this->type;
-    Instrument::load(is);
+    load_base(is);
   }
 
-  Drums::Drums() : Instrument(), type("None") {}
-  Drums::Drums(const Drums & other): Instrument(other), type(other.type) {}
+  Drums::Drums() : Instrument(), type("None") {
+    std::cout << "Drums: конструктор по умолчанию вызван\n";
+  }
+  Drums::Drums(const Drums & other): Instrument(other), type(other.type) {
+    std::cout << "Drums: конструктор копирования вызван\n";
+  }
   Drums::Drums(std::string name, float cost, int count_in_orchestra,
-             std::string owner_name, std::string type): Instrument(name, cost, count_in_orchestra, owner_name), type(type) {}
+             std::string owner_name, std::string type): Instrument(name, cost, count_in_orchestra, owner_name), type(type) {
+    std::cout << "Drums: конструктор с параметрами вызван\n";
+  }
+
+  Drums::~Drums() {
+    std::cout << "Drums: деструктор вызван\n";
+  }

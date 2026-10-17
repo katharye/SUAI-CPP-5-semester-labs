@@ -17,6 +17,6 @@ public:
   Drums(const Drums & other);
   Drums(std::string name, float cost, int count_in_orchestra,
              std::string owner_name, std::string type);
-  ~Drums() override = default;
+  ~Drums() override;
 
 };

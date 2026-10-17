@@ -22,15 +22,20 @@ public:
   void set_count_in_orchestra(int count_in_orchestra);
   void set_owner_name(const std::string& owner_name);
 
-  virtual void print(std::ostream &os) const;
-  virtual void save(std::ostream &os) const;
-  virtual void load(std::istream &is);
+  virtual void print(std::ostream &os) const = 0;
+  virtual void save(std::ostream &os) const = 0;
+  virtual void load(std::istream &is) = 0;
+
+protected:
+  void print_base(std::ostream &os) const;
+  void save_base(std::ostream &os) const;
+  void load_base(std::istream &is);
 
   Instrument();
   Instrument(const Instrument & other);
   Instrument(std::string name, float cost, int count_in_orchestra,
              std::string owner_name);
-  virtual ~Instrument() = 0;
+  virtual ~Instrument();
 
   friend std::ostream& operator<<(std::ostream &os, const Instrument &instrument);
   friend std::ofstream & operator<<(std::ofstream &ofs, const Instrument &instrument);
