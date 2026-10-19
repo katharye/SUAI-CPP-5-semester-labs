@@ -31,6 +31,7 @@ protected:
   void save_base(std::ostream &os) const;
   void load_base(std::istream &is);
 
+public:
   Instrument();
   Instrument(const Instrument & other);
   Instrument(std::string name, float cost, int count_in_orchestra,
