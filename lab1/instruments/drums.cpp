@@ -15,12 +15,13 @@
     os << "--- --- ---\n";
   }
   void Drums::save(std::ostream &os) const {
-    os << "DRUMS" << " " << this->type;
+    os << "DRUMS\n";
+    os << this->type << "\n";
     save_base(os);
   }
 
   void Drums::load(std::istream &is) {
-    is >> this->type;
+    std::getline(is, this->type);
     load_base(is);
   }
 

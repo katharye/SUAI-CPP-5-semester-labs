@@ -3,6 +3,7 @@
 
 #include "instruments/instrument.hpp"
 #include <fstream>
+#include <string>
 
 class Keeper {
 private:

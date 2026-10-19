@@ -22,7 +22,7 @@ void Instrument::set_cost(float cost) {
 void Instrument::set_count_in_orchestra(int count_in_orchestra) {
   if (count_in_orchestra <= 0) {
     throw MyException(
-        "Количество инструментов в оркестре не может быть меньше нуля!");
+        "Количество инструментов в оркестре должно быть больше нуля!");
   }
   this->count_in_orchestra = count_in_orchestra;
 }
@@ -41,11 +41,21 @@ void Instrument::print_base(std::ostream &os) const {
 }
 
 void Instrument::save_base(std::ostream &os) const {
-  os << this->name << " " << this->cost << " " << this->count_in_orchestra << " " << this->owner_name << "\n";
+  os << this->name << "\n";
+  os << this->cost << "\n";
+  os << this->count_in_orchestra << "\n";
+  os << this->owner_name << "\n";
 }
 
+// Читает ровно то, что пишет save_base. Курсор после вызова стоит
+// в начале следующей строки (лишних ignore() быть не должно).
 void Instrument::load_base(std::istream &is) {
-  is >> this->name >> this->cost >> this->count_in_orchestra >> this->owner_name;
+  std::getline(is, this->name);
+  is >> this->cost;
+  is.ignore();
+  is >> this->count_in_orchestra;
+  is.ignore();
+  std::getline(is, this->owner_name);
 }
 
 Instrument::Instrument()

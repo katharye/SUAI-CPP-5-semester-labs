@@ -33,6 +33,13 @@ void addInstrument(Keeper& keeper) {
 
   int choice;
   std::cin >> choice;
+  if (std::cin.fail()) {
+    std::cin.clear();
+    clearInputBuffer();
+    std::cout << "Ошибка: введите число!\n";
+    waitForEnter();
+    return;
+  }
   clearInputBuffer();
 
   std::string name, owner_name;
@@ -44,10 +51,24 @@ void addInstrument(Keeper& keeper) {
 
   std::cout << "Стоимость: ";
   std::cin >> cost;
+  if (std::cin.fail()) {
+    std::cin.clear();
+    clearInputBuffer();
+    std::cout << "Ошибка: введите число!\n";
+    waitForEnter();
+    return;
+  }
   clearInputBuffer();
 
   std::cout << "Количество в оркестре: ";
   std::cin >> count_in_orchestra;
+  if (std::cin.fail()) {
+    std::cin.clear();
+    clearInputBuffer();
+    std::cout << "Ошибка: введите число!\n";
+    waitForEnter();
+    return;
+  }
   clearInputBuffer();
 
   std::cout << "ФИО владельца: ";
@@ -99,11 +120,25 @@ void addInstrument(Keeper& keeper) {
 void editInstrument(Keeper& keeper) {
   clearScreen();
   std::cout << "--- Редактирование инструмента ---\n";
+
+  if (keeper.get_size() == 0) {
+    std::cout << "Контейнер пуст! Сначала добавьте инструменты.\n";
+    waitForEnter();
+    return;
+  }
+
   keeper.print();
 
   std::cout << "Введите номер инструмента для редактирования: ";
   int index;
   std::cin >> index;
+  if (std::cin.fail()) {
+    std::cin.clear();
+    clearInputBuffer();
+    std::cout << "Ошибка: введите число!\n";
+    waitForEnter();
+    return;
+  }
   clearInputBuffer();
 
   try {
@@ -118,10 +153,24 @@ void editInstrument(Keeper& keeper) {
 
     std::cout << "Новая стоимость: ";
     std::cin >> cost;
+    if (std::cin.fail()) {
+      std::cin.clear();
+      clearInputBuffer();
+      std::cout << "Ошибка: введите число!\n";
+      waitForEnter();
+      return;
+    }
     clearInputBuffer();
 
     std::cout << "Новое количество в оркестре: ";
     std::cin >> count_in_orchestra;
+    if (std::cin.fail()) {
+      std::cin.clear();
+      clearInputBuffer();
+      std::cout << "Ошибка: введите число!\n";
+      waitForEnter();
+      return;
+    }
     clearInputBuffer();
 
     std::cout << "Новый ФИО владельца: ";
@@ -173,11 +222,25 @@ void editInstrument(Keeper& keeper) {
 void deleteInstrument(Keeper& keeper) {
   clearScreen();
   std::cout << "--- Удаление инструмента ---\n";
+
+  if (keeper.get_size() == 0) {
+    std::cout << "Контейнер пуст! Нечего удалять.\n";
+    waitForEnter();
+    return;
+  }
+
   keeper.print();
 
   std::cout << "Введите номер инструмента для удаления: ";
   int index;
   std::cin >> index;
+  if (std::cin.fail()) {
+    std::cin.clear();
+    clearInputBuffer();
+    std::cout << "Ошибка: введите число!\n";
+    waitForEnter();
+    return;
+  }
   clearInputBuffer();
 
   try {
@@ -209,6 +272,13 @@ int main() {
     std::cout << "Ваш выбор: ";
 
     std::cin >> choice;
+    if (std::cin.fail()) {
+      std::cin.clear();
+      clearInputBuffer();
+      std::cout << "Ошибка: введите число!\n";
+      waitForEnter();
+      continue;
+    }
     clearInputBuffer();
 
     try {
@@ -231,8 +301,12 @@ int main() {
           std::string filename;
           std::cout << "Введите имя файла для импорта: ";
           std::getline(std::cin, filename);
-          keeper->load(filename);
-          std::cout << "Контейнер загружен из файла!\n";
+          try {
+            keeper->load(filename);
+            std::cout << "Контейнер загружен из файла!\n";
+          } catch (const MyException& e) {
+            std::cout << "Ошибка: " << e.what() << "\n";
+          }
           waitForEnter();
           break;
         }
@@ -241,12 +315,19 @@ int main() {
           if (keeper == nullptr) {
             std::cout << "Контейнер не существует!\n";
             waitForEnter();
+          } else if (keeper->get_size() == 0) {
+            std::cout << "Контейнер пуст! Нечего сохранять.\n";
+            waitForEnter();
           } else {
             std::string filename;
             std::cout << "Введите имя файла для экспорта: ";
             std::getline(std::cin, filename);
-            keeper->save(filename);
-            std::cout << "Контейнер сохранен в файл!\n";
+            try {
+              keeper->save(filename);
+              std::cout << "Контейнер сохранен в файл!\n";
+            } catch (const MyException& e) {
+              std::cout << "Ошибка: " << e.what() << "\n";
+            }
             waitForEnter();
           }
           break;
@@ -267,6 +348,7 @@ int main() {
         case 5:
           if (keeper == nullptr) {
             std::cout << "Сначала создайте контейнер!\n";
+            waitForEnter();
           } else {
             addInstrument(*keeper);
           }
@@ -275,6 +357,7 @@ int main() {
         case 6:
           if (keeper == nullptr) {
             std::cout << "Контейнер не существует!\n";
+            waitForEnter();
           } else {
             editInstrument(*keeper);
           }
@@ -283,6 +366,7 @@ int main() {
         case 7:
           if (keeper == nullptr) {
             std::cout << "Контейнер не существует!\n";
+            waitForEnter();
           } else {
             deleteInstrument(*keeper);
           }
@@ -293,6 +377,7 @@ int main() {
             std::cout << "Контейнер не существует!\n";
             waitForEnter();
           } else {
+            clearScreen();
             keeper->print();
             waitForEnter();
           }

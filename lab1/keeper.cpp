@@ -3,14 +3,16 @@
 #include "instruments/strings.hpp"
 #include "instruments/winds.hpp"
 #include "myexception/myexception.hpp"
-#include <iostream>
 #include <fstream>
+#include <iostream>
+#include <limits>
+#include <string>
 
 Keeper::Keeper() : instruments(nullptr), size(0) {
   std::cout << "Keeper: конструктор по умолчанию вызван\n";
 }
 
-Keeper::Keeper(const Keeper& other) : size(other.size) {
+Keeper::Keeper(const Keeper& other) : instruments(nullptr), size(other.size) {
   std::cout << "Keeper: конструктор копирования вызван\n";
   if (size > 0) {
     instruments = new Instrument*[size];
@@ -31,8 +33,6 @@ Keeper::Keeper(const Keeper& other) : size(other.size) {
         continue;
       }
     }
-  } else {
-    instruments = nullptr;
   }
 }
 
@@ -64,36 +64,65 @@ void Keeper::load(const std::string& filename) {
     throw MyException("Не удалось открыть файл для чтения: " + filename);
   }
 
+  int new_size = 0;
+  ifs >> new_size;
+  if (ifs.fail() || new_size < 0) {
+    throw MyException("Некорректный формат файла");
+  }
+  ifs.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+  // Читаем во временный массив: старые данные заменяем только при успехе.
+  Instrument** new_instruments = nullptr;
+  int loaded = 0;
+  try {
+    if (new_size > 0) {
+      new_instruments = new Instrument*[new_size];
+      for (; loaded < new_size; ++loaded) {
+        std::string type;
+        std::getline(ifs, type);
+        if (!type.empty() && type.back() == '\r') {
+          type.pop_back();
+        }
+
+        Instrument* item = nullptr;
+        if (type == "DRUMS") {
+          item = new Drums();
+        } else if (type == "STRINGS") {
+          item = new Strings();
+        } else if (type == "WINDS") {
+          item = new Winds();
+        } else {
+          throw MyException("Неизвестный тип инструмента: " + type);
+        }
+
+        try {
+          item->load(ifs);
+          if (ifs.fail()) {
+            throw MyException("Ошибка чтения данных инструмента");
+          }
+        } catch (...) {
+          delete item;
+          throw;
+        }
+        new_instruments[loaded] = item;
+      }
+    }
+  } catch (...) {
+    for (int i = 0; i < loaded; ++i) {
+      delete new_instruments[i];
+    }
+    delete[] new_instruments;
+    throw;
+  }
+
   if (instruments != nullptr) {
     for (int i = 0; i < size; ++i) {
       delete instruments[i];
     }
     delete[] instruments;
   }
-
-  ifs >> size;
-  if (size > 0) {
-    instruments = new Instrument*[size];
-    for (int i = 0; i < size; ++i) {
-      std::string type;
-      ifs >> type;
-      if (type == "DRUMS") {
-        instruments[i] = new Drums();
-        instruments[i]->load(ifs);
-      } else if (type == "STRINGS") {
-        instruments[i] = new Strings();
-        instruments[i]->load(ifs);
-      } else if (type == "WINDS") {
-        instruments[i] = new Winds();
-        instruments[i]->load(ifs);
-      } else {
-        throw MyException("Неизвестный тип инструмента: " + type);
-      }
-    }
-  } else {
-    instruments = nullptr;
-  }
-  ifs.close();
+  instruments = new_instruments;
+  size = new_size;
 }
 
 void Keeper::print() const {
@@ -129,6 +158,7 @@ Keeper& Keeper::operator=(const Keeper& other) {
       delete instruments[i];
     }
     delete[] instruments;
+    instruments = nullptr;
   }
 
   size = other.size;
@@ -151,8 +181,6 @@ Keeper& Keeper::operator=(const Keeper& other) {
         continue;
       }
     }
-  } else {
-    instruments = nullptr;
   }
 
   return *this;
@@ -180,7 +208,7 @@ Keeper& Keeper::operator-(int index) {
   }
 
   delete instruments[index];
-  Instrument** new_instruments = new Instrument*[size - 1];
+  Instrument** new_instruments = size > 1 ? new Instrument*[size - 1] : nullptr;
   for (int i = 0, j = 0; i < size; ++i) {
     if (i != index) {
       new_instruments[j++] = instruments[i];

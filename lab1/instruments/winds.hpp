@@ -1,3 +1,6 @@
+#ifndef WINDS_HPP
+#define WINDS_HPP
+
 #include "instrument.hpp"
 #include <string>
 
@@ -11,7 +14,6 @@ public:
   void set_manufacturer(const std::string& manufacturer);
   void set_defect_description(const std::string& defect_description);
 
-
   void print(std::ostream &os) const override;
   void save(std::ostream &os) const override;
   void load(std::istream &is) override;
@@ -21,5 +23,6 @@ public:
   Winds(std::string name, float cost, int count_in_orchestra,
              std::string owner_name, std::string defect_description, std::string manufacturer);
   ~Winds() override;
-
 };
+
+#endif

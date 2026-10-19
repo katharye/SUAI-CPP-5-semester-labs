@@ -23,15 +23,16 @@
     os << "--- --- ---\n";
   }
   void Strings::save(std::ostream &os) const {
-    os << "STRINGS"<< " " << this->description << ";" << this->manufacturer << " ";
+    os << "STRINGS\n";
     save_base(os);
+    os << this->manufacturer << "\n";
+    os << this->description << "\n";
   }
 
   void Strings::load(std::istream &is) {
-    is.ignore();
-    std::getline(is, this->description,';');
-    is >> this->manufacturer;
     load_base(is);
+    std::getline(is, this->manufacturer);
+    std::getline(is, this->description);
   }
 
   Strings::Strings() : Instrument(), manufacturer("None"), description("None") {

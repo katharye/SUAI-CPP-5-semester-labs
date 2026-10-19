@@ -1,3 +1,6 @@
+#ifndef STRINGS_HPP
+#define STRINGS_HPP
+
 #include "instrument.hpp"
 #include <string>
 
@@ -11,7 +14,6 @@ public:
   void set_manufacturer(const std::string& manufacturer);
   void set_description(const std::string& description);
 
-
   void print(std::ostream &os) const override;
   void save(std::ostream &os) const override;
   void load(std::istream &is) override;
@@ -21,5 +23,6 @@ public:
   Strings(std::string name, float cost, int count_in_orchestra,
              std::string owner_name, std::string description, std::string manufacturer);
   ~Strings() override;
-
 };
+
+#endif

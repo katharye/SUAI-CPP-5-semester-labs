@@ -23,15 +23,16 @@
     os << "--- --- ---\n";
   }
   void Winds::save(std::ostream &os) const {
-    os << "WINDS"<< " " << this->defect_description << ";" << this->manufacturer << " ";
+    os << "WINDS\n";
     save_base(os);
+    os << this->manufacturer << "\n";
+    os << this->defect_description << "\n";
   }
 
   void Winds::load(std::istream &is) {
-    is.ignore();
-    std::getline(is, this->defect_description,';');
-    is >> this->manufacturer;
     load_base(is);
+    std::getline(is, this->manufacturer);
+    std::getline(is, this->defect_description);
   }
 
   Winds::Winds() : Instrument(), manufacturer("None"), defect_description("None") {
