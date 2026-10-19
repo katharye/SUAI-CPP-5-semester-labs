@@ -11,8 +11,20 @@ void clearInputBuffer() {
   std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 
+void clearScreen() {
+  for (int i = 0; i < 50; ++i) {
+    std::cout << "\n";
+  }
+}
+
+void waitForEnter() {
+  std::cout << "\nНажмите Enter для продолжения...";
+  clearInputBuffer();
+}
+
 void addInstrument(Keeper& keeper) {
-  std::cout << "\n--- Добавление инструмента ---\n";
+  clearScreen();
+  std::cout << "--- Добавление инструмента ---\n";
   std::cout << "Выберите тип инструмента:\n";
   std::cout << "1. Ударные (Drums)\n";
   std::cout << "2. Струнные (Strings)\n";
@@ -73,16 +85,20 @@ void addInstrument(Keeper& keeper) {
       }
       default:
         std::cout << "Некорректный выбор!\n";
+        waitForEnter();
         return;
     }
     std::cout << "Инструмент успешно добавлен!\n";
+    waitForEnter();
   } catch (const MyException& e) {
     std::cout << "Ошибка: " << e.what() << "\n";
+    waitForEnter();
   }
 }
 
 void editInstrument(Keeper& keeper) {
-  std::cout << "\n--- Редактирование инструмента ---\n";
+  clearScreen();
+  std::cout << "--- Редактирование инструмента ---\n";
   keeper.print();
 
   std::cout << "Введите номер инструмента для редактирования: ";
@@ -147,13 +163,16 @@ void editInstrument(Keeper& keeper) {
     }
 
     std::cout << "Инструмент успешно отредактирован!\n";
+    waitForEnter();
   } catch (const MyException& e) {
     std::cout << "Ошибка: " << e.what() << "\n";
+    waitForEnter();
   }
 }
 
 void deleteInstrument(Keeper& keeper) {
-  std::cout << "\n--- Удаление инструмента ---\n";
+  clearScreen();
+  std::cout << "--- Удаление инструмента ---\n";
   keeper.print();
 
   std::cout << "Введите номер инструмента для удаления: ";
@@ -164,8 +183,10 @@ void deleteInstrument(Keeper& keeper) {
   try {
     keeper - (index - 1);
     std::cout << "Инструмент успешно удален!\n";
+    waitForEnter();
   } catch (const MyException& e) {
     std::cout << "Ошибка: " << e.what() << "\n";
+    waitForEnter();
   }
 }
 
@@ -174,6 +195,7 @@ int main() {
   int choice;
 
   while (true) {
+    clearScreen();
     std::cout << "\n===== Меню =====\n";
     std::cout << "1. Создать контейнер\n";
     std::cout << "2. Импорт контейнера из файла\n";
@@ -194,9 +216,11 @@ int main() {
         case 1:
           if (keeper != nullptr) {
             std::cout << "Контейнер уже существует!\n";
+            waitForEnter();
           } else {
             keeper = new Keeper();
             std::cout << "Контейнер создан!\n";
+            waitForEnter();
           }
           break;
 
@@ -209,18 +233,21 @@ int main() {
           std::getline(std::cin, filename);
           keeper->load(filename);
           std::cout << "Контейнер загружен из файла!\n";
+          waitForEnter();
           break;
         }
 
         case 3: {
           if (keeper == nullptr) {
             std::cout << "Контейнер не существует!\n";
+            waitForEnter();
           } else {
             std::string filename;
             std::cout << "Введите имя файла для экспорта: ";
             std::getline(std::cin, filename);
             keeper->save(filename);
             std::cout << "Контейнер сохранен в файл!\n";
+            waitForEnter();
           }
           break;
         }
@@ -228,10 +255,12 @@ int main() {
         case 4:
           if (keeper == nullptr) {
             std::cout << "Контейнер не существует!\n";
+            waitForEnter();
           } else {
             delete keeper;
             keeper = nullptr;
             std::cout << "Контейнер удален!\n";
+            waitForEnter();
           }
           break;
 
@@ -262,8 +291,10 @@ int main() {
         case 8:
           if (keeper == nullptr) {
             std::cout << "Контейнер не существует!\n";
+            waitForEnter();
           } else {
             keeper->print();
+            waitForEnter();
           }
           break;
 
@@ -276,6 +307,7 @@ int main() {
 
         default:
           std::cout << "Некорректный выбор!\n";
+          waitForEnter();
           break;
       }
     } catch (const MyException& e) {
