@@ -1,0 +1,289 @@
+#include "keeper.hpp"
+#include "instruments/drums.hpp"
+#include "instruments/strings.hpp"
+#include "instruments/winds.hpp"
+#include "myexception/myexception.hpp"
+#include <iostream>
+#include <limits>
+
+void clearInputBuffer() {
+  std::cin.clear();
+  std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+}
+
+void addInstrument(Keeper& keeper) {
+  std::cout << "\n--- Добавление инструмента ---\n";
+  std::cout << "Выберите тип инструмента:\n";
+  std::cout << "1. Ударные (Drums)\n";
+  std::cout << "2. Струнные (Strings)\n";
+  std::cout << "3. Духовые (Winds)\n";
+  std::cout << "Ваш выбор: ";
+
+  int choice;
+  std::cin >> choice;
+  clearInputBuffer();
+
+  std::string name, owner_name;
+  float cost;
+  int count_in_orchestra;
+
+  std::cout << "Название: ";
+  std::getline(std::cin, name);
+
+  std::cout << "Стоимость: ";
+  std::cin >> cost;
+  clearInputBuffer();
+
+  std::cout << "Количество в оркестре: ";
+  std::cin >> count_in_orchestra;
+  clearInputBuffer();
+
+  std::cout << "ФИО владельца: ";
+  std::getline(std::cin, owner_name);
+
+  try {
+    switch (choice) {
+      case 1: {
+        std::string type;
+        std::cout << "Тип ударных: ";
+        std::getline(std::cin, type);
+        Drums* drums = new Drums(name, cost, count_in_orchestra, owner_name, type);
+        keeper + drums;
+        break;
+      }
+      case 2: {
+        std::string description, manufacturer;
+        std::cout << "Описание: ";
+        std::getline(std::cin, description);
+        std::cout << "Производитель: ";
+        std::getline(std::cin, manufacturer);
+        Strings* strings = new Strings(name, cost, count_in_orchestra, owner_name, description, manufacturer);
+        keeper + strings;
+        break;
+      }
+      case 3: {
+        std::string defect_description, manufacturer;
+        std::cout << "Описание дефектов: ";
+        std::getline(std::cin, defect_description);
+        std::cout << "Производитель: ";
+        std::getline(std::cin, manufacturer);
+        Winds* winds = new Winds(name, cost, count_in_orchestra, owner_name, defect_description, manufacturer);
+        keeper + winds;
+        break;
+      }
+      default:
+        std::cout << "Некорректный выбор!\n";
+        return;
+    }
+    std::cout << "Инструмент успешно добавлен!\n";
+  } catch (const MyException& e) {
+    std::cout << "Ошибка: " << e.what() << "\n";
+  }
+}
+
+void editInstrument(Keeper& keeper) {
+  std::cout << "\n--- Редактирование инструмента ---\n";
+  keeper.print();
+
+  std::cout << "Введите номер инструмента для редактирования: ";
+  int index;
+  std::cin >> index;
+  clearInputBuffer();
+
+  try {
+    Instrument* instrument = keeper.get_instrument(index - 1);
+
+    std::string name, owner_name;
+    float cost;
+    int count_in_orchestra;
+
+    std::cout << "Новое название: ";
+    std::getline(std::cin, name);
+
+    std::cout << "Новая стоимость: ";
+    std::cin >> cost;
+    clearInputBuffer();
+
+    std::cout << "Новое количество в оркестре: ";
+    std::cin >> count_in_orchestra;
+    clearInputBuffer();
+
+    std::cout << "Новый ФИО владельца: ";
+    std::getline(std::cin, owner_name);
+
+    instrument->set_name(name);
+    instrument->set_cost(cost);
+    instrument->set_count_in_orchestra(count_in_orchestra);
+    instrument->set_owner_name(owner_name);
+
+    Drums* drums = dynamic_cast<Drums*>(instrument);
+    if (drums) {
+      std::string type;
+      std::cout << "Новый тип ударных: ";
+      std::getline(std::cin, type);
+      drums->set_type(type);
+    }
+
+    Strings* strings = dynamic_cast<Strings*>(instrument);
+    if (strings) {
+      std::string description, manufacturer;
+      std::cout << "Новое описание: ";
+      std::getline(std::cin, description);
+      std::cout << "Новый производитель: ";
+      std::getline(std::cin, manufacturer);
+      strings->set_description(description);
+      strings->set_manufacturer(manufacturer);
+    }
+
+    Winds* winds = dynamic_cast<Winds*>(instrument);
+    if (winds) {
+      std::string defect_description, manufacturer;
+      std::cout << "Новое описание дефектов: ";
+      std::getline(std::cin, defect_description);
+      std::cout << "Новый производитель: ";
+      std::getline(std::cin, manufacturer);
+      winds->set_defect_description(defect_description);
+      winds->set_manufacturer(manufacturer);
+    }
+
+    std::cout << "Инструмент успешно отредактирован!\n";
+  } catch (const MyException& e) {
+    std::cout << "Ошибка: " << e.what() << "\n";
+  }
+}
+
+void deleteInstrument(Keeper& keeper) {
+  std::cout << "\n--- Удаление инструмента ---\n";
+  keeper.print();
+
+  std::cout << "Введите номер инструмента для удаления: ";
+  int index;
+  std::cin >> index;
+  clearInputBuffer();
+
+  try {
+    keeper - (index - 1);
+    std::cout << "Инструмент успешно удален!\n";
+  } catch (const MyException& e) {
+    std::cout << "Ошибка: " << e.what() << "\n";
+  }
+}
+
+int main() {
+  Keeper* keeper = nullptr;
+  int choice;
+
+  while (true) {
+    std::cout << "\n===== Меню =====\n";
+    std::cout << "1. Создать контейнер\n";
+    std::cout << "2. Импорт контейнера из файла\n";
+    std::cout << "3. Экспорт контейнера в файл\n";
+    std::cout << "4. Удалить контейнер\n";
+    std::cout << "5. Добавить инструмент в контейнер\n";
+    std::cout << "6. Редактировать инструмент в контейнере\n";
+    std::cout << "7. Удалить инструмент из контейнера\n";
+    std::cout << "8. Вывести все инструменты\n";
+    std::cout << "0. Выход\n";
+    std::cout << "Ваш выбор: ";
+
+    std::cin >> choice;
+    clearInputBuffer();
+
+    try {
+      switch (choice) {
+        case 1:
+          if (keeper != nullptr) {
+            std::cout << "Контейнер уже существует!\n";
+          } else {
+            keeper = new Keeper();
+            std::cout << "Контейнер создан!\n";
+          }
+          break;
+
+        case 2: {
+          if (keeper == nullptr) {
+            keeper = new Keeper();
+          }
+          std::string filename;
+          std::cout << "Введите имя файла для импорта: ";
+          std::getline(std::cin, filename);
+          keeper->load(filename);
+          std::cout << "Контейнер загружен из файла!\n";
+          break;
+        }
+
+        case 3: {
+          if (keeper == nullptr) {
+            std::cout << "Контейнер не существует!\n";
+          } else {
+            std::string filename;
+            std::cout << "Введите имя файла для экспорта: ";
+            std::getline(std::cin, filename);
+            keeper->save(filename);
+            std::cout << "Контейнер сохранен в файл!\n";
+          }
+          break;
+        }
+
+        case 4:
+          if (keeper == nullptr) {
+            std::cout << "Контейнер не существует!\n";
+          } else {
+            delete keeper;
+            keeper = nullptr;
+            std::cout << "Контейнер удален!\n";
+          }
+          break;
+
+        case 5:
+          if (keeper == nullptr) {
+            std::cout << "Сначала создайте контейнер!\n";
+          } else {
+            addInstrument(*keeper);
+          }
+          break;
+
+        case 6:
+          if (keeper == nullptr) {
+            std::cout << "Контейнер не существует!\n";
+          } else {
+            editInstrument(*keeper);
+          }
+          break;
+
+        case 7:
+          if (keeper == nullptr) {
+            std::cout << "Контейнер не существует!\n";
+          } else {
+            deleteInstrument(*keeper);
+          }
+          break;
+
+        case 8:
+          if (keeper == nullptr) {
+            std::cout << "Контейнер не существует!\n";
+          } else {
+            keeper->print();
+          }
+          break;
+
+        case 0:
+          if (keeper != nullptr) {
+            delete keeper;
+          }
+          std::cout << "Выход из программы.\n";
+          return 0;
+
+        default:
+          std::cout << "Некорректный выбор!\n";
+          break;
+      }
+    } catch (const MyException& e) {
+      std::cout << "Исключение: " << e.what() << "\n";
+    } catch (...) {
+      std::cout << "Неизвестная ошибка!\n";
+    }
+  }
+
+  return 0;
+}
