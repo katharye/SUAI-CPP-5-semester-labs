@@ -34,10 +34,10 @@
     load_base(is);
   }
 
-  Strings::Strings() : Instrument(), description("None"), manufacturer("None") {
+  Strings::Strings() : Instrument(), manufacturer("None"), description("None") {
     std::cout << "Strings: конструктор по умолчанию вызван\n";
   }
-  Strings::Strings(const Strings & other): Instrument(other), description(other.description), manufacturer(other.manufacturer) {
+  Strings::Strings(const Strings & other): Instrument(other), manufacturer(other.manufacturer), description(other.description) {
     std::cout << "Strings: конструктор копирования вызван\n";
   }
   Strings::Strings(std::string name, float cost, int count_in_orchestra,

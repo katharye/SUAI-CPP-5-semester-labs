@@ -34,10 +34,10 @@
     load_base(is);
   }
 
-  Winds::Winds() : Instrument(), defect_description("None"), manufacturer("None") {
+  Winds::Winds() : Instrument(), manufacturer("None"), defect_description("None") {
     std::cout << "Winds: конструктор по умолчанию вызван\n";
   }
-  Winds::Winds(const Winds & other): Instrument(other), defect_description(other.defect_description), manufacturer(other.manufacturer) {
+  Winds::Winds(const Winds & other): Instrument(other), manufacturer(other.manufacturer), defect_description(other.defect_description) {
     std::cout << "Winds: конструктор копирования вызван\n";
   }
   Winds::Winds(std::string name, float cost, int count_in_orchestra,
