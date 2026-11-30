@@ -1,15 +1,12 @@
-#ifndef MY_EXCEPTION_HPP
-#define MY_EXCEPTION_HPP
-
+#pragma once
 #include <exception>
 #include <string>
 
+// Общий класс исключений программы: хранит текст, поясняющий ошибку.
 class MyException : public std::exception {
-private:
-  std::string message;
+    std::string message;
 
 public:
-  const char *what() const noexcept override;
-  explicit MyException(const std::string msg) noexcept;
+    explicit MyException(const std::string& msg);
+    const char* what() const noexcept override;
 };
-#endif
